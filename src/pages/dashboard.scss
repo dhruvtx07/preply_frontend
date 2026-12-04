@@ -1,0 +1,267 @@
+// ── Account page ────────────────────────────────────────────────────────────
+.account-page {
+    width: min(1200px, calc(100% - 3rem));
+    margin: 0 auto;
+    padding: 2rem 0 3.5rem;
+}
+
+.account-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+
+    h1 {
+        margin-top: 0.35rem;
+        font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+        letter-spacing: -0.025em;
+    }
+
+    .btn {
+        flex-shrink: 0;
+    }
+}
+
+.account-header__lede {
+    margin-top: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+}
+
+.account-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.byok-card__body {
+    padding: 1.25rem 1.75rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.byok-card__desc {
+    color: var(--color-text-muted);
+    font-size: 0.84rem;
+    line-height: 1.55;
+}
+
+.byok-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.byok-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+    align-items: start;
+}
+
+.account-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.account-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+    padding: 1.35rem 1.75rem;
+    border-bottom: 1px solid var(--color-border);
+
+    h2 {
+        font-size: 1.35rem;
+        min-width: 0;
+    }
+
+    .badge {
+        flex-shrink: 0;
+    }
+}
+
+.account-rows {
+    padding: 0.25rem 1.75rem;
+}
+
+.account-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--color-border);
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    dt {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+    }
+
+    dd {
+        margin: 0;
+        font-size: 0.93rem;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+}
+
+.badge--plan {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: 1px solid rgba(217, 98, 38, 0.28);
+}
+
+.quota-card__body {
+    padding: 1.25rem 1.75rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.quota-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+
+    .spinner {
+        margin: 0;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.quota-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
+
+    &--exhausted {
+        border-color: var(--color-badge-danger-border);
+        background: var(--color-danger-light);
+    }
+}
+
+.quota-item__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+}
+
+.quota-item__label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.quota-item__counts {
+    font-size: 0.65rem;
+    color: var(--color-text-muted);
+}
+
+.quota-item__bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-bar-track);
+    overflow: hidden;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--color-primary);
+        transition: width 0.25s ease;
+    }
+
+    .quota-item--exhausted & span {
+        background: var(--color-danger);
+    }
+}
+
+.quota-item__meta {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+}
+
+.quota-item__exhausted {
+    color: var(--color-danger);
+    font-weight: 600;
+}
+
+@media (max-width: 880px) {
+    .account-page {
+        width: calc(100% - 2rem);
+        padding: 2.75rem 0 3.5rem;
+    }
+
+    .account-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+
+        h1 {
+            font-size: clamp(1.35rem, 4.5vw, 1.65rem);
+        }
+    }
+}
+
+@media (max-width: 520px) {
+    .account-page {
+        width: calc(100% - 1.5rem);
+    }
+
+    .account-header .btn {
+        width: 100%;
+    }
+
+    .account-card__head,
+    .account-rows,
+    .byok-card__body,
+    .quota-card__body {
+        padding-inline: 1.1rem;
+    }
+
+    .byok-form__actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .account-row {
+        flex-direction: column;
+        gap: 0.3rem;
+
+        dd {
+            text-align: left;
+        }
+    }
+}
