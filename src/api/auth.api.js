@@ -8,7 +8,12 @@ export const authApi = {
   forgotPassword: (email) => client.post('/auth/forgot-password', { email }),
   resetPassword: (payload) => client.post('/auth/reset-password', payload),
   logout: () => client.post('/auth/logout'),
-  me: () => client.get('/auth/me'),
+  // Revalidate the session against the server on every app bootstrap. The
+  // timestamp also avoids a stale browser/proxy response after a cookie change.
+  me: () => client.get('/auth/me', {
+    headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    params: { _: Date.now() },
+  }),
   saveAiKey: (apiKey) => client.put('/auth/me/ai-key', { apiKey }),
   clearAiKey: () => client.delete('/auth/me/ai-key'),
   refresh: () => client.post('/auth/refresh'),
