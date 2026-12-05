@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
@@ -18,6 +18,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const { hash } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const logoutInFlight = useRef(false);
 
   const authed = Boolean(user);
   const activeCount = pendingReports.filter(isJobActive).length;
@@ -53,6 +54,8 @@ const Navbar = () => {
   }, [menuOpen]);
 
   const logout = async () => {
+    if (logoutInFlight.current) return;
+    logoutInFlight.current = true;
     setMenuOpen(false);
     try { await authApi.logout(); } finally { forceLogout(); navigate('/login'); }
   };

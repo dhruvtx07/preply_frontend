@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { API_URL } from '../../../api/client';
+import { refreshSession } from '../../../api';
 import useAuthStore from '../../../store/auth.store';
 import useInterviewStore, { isJobActive } from '../../../store/interview.store';
 
@@ -84,15 +84,14 @@ const InterviewSync = ({ online = true }) => {
         useInterviewStore.getState().setSseConnected(false);
         if (closed) return;
 
-        // Access cookies expire every 15m; try a silent cookie refresh before
-        // reopening EventSource (EventSource bypasses Axios interceptors).
+        // EventSource bypasses Axios interceptors, so use the same shared
+        // refresh operation as ordinary API requests before reconnecting.
         try {
-          await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
+          await refreshSession();
         } catch (err) {
           const status = err?.response?.status;
-          if (status === 401 || status === 403) {
-            return; // Session ended — auth guard will redirect on next navigation.
-          }
+          if (status === 401) return; // refreshSession already redirected.
+          // 429, network and 5xx failures are transient; reconnect with backoff.
         }
 
         if (closed) return;
