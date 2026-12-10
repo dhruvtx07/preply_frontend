@@ -4,6 +4,7 @@ import authApi from '../api/auth.api';
 import { API_URL } from '../api/client';
 import AuthLayout from '../components/auth/AuthLayout';
 import GoogleLogo from '../components/ui/GoogleLogo';
+import useCooldown from '../hooks/useCooldown';
 import '../features/auth/auth.form.scss';
 
 /**
@@ -18,6 +19,12 @@ const Register = () => {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState(null);
+  const [resendError, setResendError] = useState(null);
+  const { secondsLeft, isCoolingDown, startFromResponse, startFromError } = useCooldown({
+    onExpire: () => setResendError(null),
+  });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -34,6 +41,23 @@ const Register = () => {
     }
   };
 
+  const handleResend = async () => {
+    if (!email || isCoolingDown) return;
+    setResending(true);
+    setResendMessage(null);
+    setResendError(null);
+    try {
+      const body = await authApi.resendVerification(email);
+      setResendMessage(body?.message || 'If that email needs verification, a new link has been sent.');
+      startFromResponse(body);
+    } catch (caught) {
+      startFromError(caught);
+      setResendError(caught?.response?.data?.message || caught?.message || 'Unable to resend verification email.');
+    } finally {
+      setResending(false);
+    }
+  };
+
   if (created) {
     return (
       <AuthLayout panelKicker="02 / Register" title="Check your inbox.">
@@ -42,6 +66,25 @@ const Register = () => {
           Account created. We sent a verification link to <strong>{email}</strong>.
           Verify your email to activate the account - the link expires in 24 hours.
         </div>
+        {resendError && (
+          <div className="form-error" role="alert">
+            {isCoolingDown ? `Please wait ${secondsLeft}s before resending.` : resendError}
+          </div>
+        )}
+        {resendMessage && (
+          <div className="form-success">{resendMessage}</div>
+        )}
+        <p className="auth-switch">
+          Didn&apos;t receive the email?{' '}
+          <button
+            type="button"
+            className="link-btn"
+            onClick={handleResend}
+            disabled={resending || isCoolingDown}
+          >
+            {isCoolingDown ? `Resend in ${secondsLeft}s` : (resending ? 'Sending…' : 'Resend verification email')}
+          </button>
+        </p>
         <p className="auth-switch">
           Already verified? <Link to="/login">Sign in</Link>
         </p>

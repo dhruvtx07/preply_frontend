@@ -5,6 +5,7 @@ import authApi from '../api/auth.api';
 import { API_URL } from '../api/client';
 import AuthLayout from '../components/auth/AuthLayout';
 import GoogleLogo from '../components/ui/GoogleLogo';
+import useCooldown from '../hooks/useCooldown';
 import '../features/auth/auth.form.scss';
 
 /**
@@ -22,12 +23,17 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [resent, setResent] = useState(false);
   const [resending, setResending] = useState(false);
+  const [resendError, setResendError] = useState(null);
+  const { secondsLeft, isCoolingDown, startFromResponse, startFromError } = useCooldown({
+    onExpire: () => setResendError(null),
+  });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
     setError(null);
     setResent(false);
+    setResendError(null);
     try {
       const body = await authApi.login({ email, password });
       setUser(body.data.user);
@@ -44,12 +50,17 @@ const Login = () => {
   };
 
   const resendVerification = async () => {
+    if (!email || isCoolingDown) return;
     setResending(true);
+    setResendError(null);
     try {
-      await authApi.resendVerification(email);
+      const body = await authApi.resendVerification(email);
       setResent(true);
-    } catch {
+      startFromResponse(body);
+    } catch (caught) {
       setResent(false);
+      startFromError(caught);
+      setResendError(caught?.response?.data?.message || caught?.message || 'Unable to resend verification email.');
     } finally {
       setResending(false);
     }
@@ -62,15 +73,28 @@ const Login = () => {
       {error && (
         <div className="form-error" role="alert">
           {error.message}
-          {error.code === 'EMAIL_NOT_VERIFIED' && !resent && (
+          {error.code === 'EMAIL_NOT_VERIFIED' && (
             <>
               {' '}
-              <button type="button" className="link-btn" onClick={resendVerification} disabled={resending}>
-                {resending ? 'Sending…' : 'Resend verification email'}
+              <button
+                type="button"
+                className="link-btn"
+                onClick={resendVerification}
+                disabled={resending || isCoolingDown}
+              >
+                {isCoolingDown
+                  ? `Resend in ${secondsLeft}s`
+                  : (resending ? 'Sending…' : 'Resend verification email')}
               </button>
             </>
           )}
           {error.code === 'EMAIL_NOT_VERIFIED' && resent && ' A new verification link has been sent.'}
+          {error.code === 'EMAIL_NOT_VERIFIED' && resendError && (
+            <>
+              {' '}
+              {isCoolingDown ? `Please wait ${secondsLeft}s before resending.` : resendError}
+            </>
+          )}
         </div>
       )}
 
